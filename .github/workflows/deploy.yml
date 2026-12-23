@@ -1,0 +1,60 @@
+name: Deploy Iran Farsh to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# برای انتشار خروجی استاتیک داخل خود شاخه‌ی main
+# (حالت legacy گیت‌هاب پیجز که از ریشه‌ی main می‌خواند)
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # بیلد استاتیک با مسیر پایه‌ی /iran-farsh برای گیت‌هاب پیجز
+      - name: Build (static export)
+        run: npm run build:pages
+
+      - name: Add .nojekyll
+        run: touch out/.nojekyll
+
+      - name: Publish static export to main root
+        run: |
+          git config user.name "iran-farsh-deploy-bot"
+          git config user.email "iran-farsh-deploy-bot@users.noreply.github.com"
+
+          # پاکسازی خروجی‌های بیلد قبلی از ریشه تا فایل‌های قدیمی انباشته نشوند
+          rm -rf _next images 404.html index.html .nojekyll sitemap.xml robots.txt
+          rm -rf products about blog contact cart favorites account admin
+
+          # کپی کامل خروجی استاتیک در ریشه‌ی شاخه
+          cp -r out/. ./
+          touch .nojekyll
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "هیچ تغییری برای انتشار وجود ندارد"
+            exit 0
+          fi
+          git commit -m "deploy: انتشار خروجی استاتیک [skip ci]"
+          git push origin main

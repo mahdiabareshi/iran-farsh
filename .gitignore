@@ -1,0 +1,13 @@
+# وابستگی‌ها
+node_modules/
+
+# بیلد نکست
+.next/
+out/
+*.tsbuildinfo
+
+# محیط
+.env*
+
+# سیستم عامل
+.DS_Store
