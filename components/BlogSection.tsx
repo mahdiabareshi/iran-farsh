@@ -92,7 +92,7 @@ export default function BlogSection({ limit = 3, showCta = true }: Props) {
                 <br />
                 فضای زندگی شما
               </p>
-              <Link href="/magazine" className="btn-oval mt-5 bg-cream text-wine-deep text-sm hover:bg-white">
+              <Link href="/blog" className="btn-oval mt-5 bg-cream text-wine-deep text-sm hover:bg-white">
                 مشاهده مقالات
                 <span className="btn-arrow grid place-items-center w-7 h-7 rounded-full bg-wine text-cream">
                   <ArrowLeft size={14} />
